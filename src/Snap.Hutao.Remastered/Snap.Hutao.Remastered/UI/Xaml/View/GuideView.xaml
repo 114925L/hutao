@@ -1,0 +1,906 @@
+<UserControl
+    x:Class="Snap.Hutao.Remastered.UI.Xaml.View.GuideView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cw="using:CommunityToolkit.WinUI"
+    xmlns:cwc="using:CommunityToolkit.WinUI.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:hlsl="using:WinUI.Composition.Hlsl"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:mxi="using:Microsoft.Xaml.Interactivity"
+    xmlns:shm="using:Snap.Hutao.Remastered.Model"
+    xmlns:shuxb="using:Snap.Hutao.Remastered.UI.Xaml.Behavior"
+    xmlns:shuxcc="using:Snap.Hutao.Remastered.UI.Xaml.Control.Card"
+    xmlns:shuxce="using:Snap.Hutao.Remastered.UI.Xaml.Control.Effect"
+    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
+    xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
+    xmlns:shvg="using:Snap.Hutao.Remastered.ViewModel.Guide"
+    xmlns:wl="using:WinUI.LiquidGlass"
+    d:DataContext="{d:DesignInstance shvg:GuideViewModel}"
+    mc:Ignorable="d">
+
+    <mxi:Interaction.Behaviors>
+        <shuxb:InvokeCommandOnLoadedBehavior Command="{Binding LoadCommand}"/>
+    </mxi:Interaction.Behaviors>
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <x:String x:Key="LogoCrowdin">ms-appx:///Resource/GuideLocalization/crowdin-symbol-cDark-64.png</x:String>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <x:String x:Key="LogoCrowdin">ms-appx:///Resource/GuideLocalization/crowdin-symbol-cWhite-64.png</x:String>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <x:String x:Key="LogoDGPStudio">ms-appx:///Resource/GuideLocalization/DGP-v3-white-64.png</x:String>
+            <x:String x:Key="LogoGemini">ms-appx:///Resource/GuideLocalization/Gemini-64.png</x:String>
+
+            <DataTemplate x:Key="LanguageTemplate" x:DataType="shm:NameCultureInfoValue">
+                <Grid MinWidth="280" Margin="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind Name, Mode=OneTime}"/>
+                        <TextBlock Opacity="0.8" Text="{x:Bind Value, Mode=OneTime}"/>
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Border
+                            VerticalAlignment="Center"
+                            CornerRadius="8"
+                            Visibility="{x:Bind IsMaintainedByHutao, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneTime}">
+                            <Image
+                                Width="32"
+                                Height="32"
+                                VerticalAlignment="Center"
+                                Source="{ThemeResource LogoDGPStudio}"
+                                Stretch="Uniform"/>
+                        </Border>
+                        <Border
+                            VerticalAlignment="Center"
+                            CornerRadius="8"
+                            Visibility="{x:Bind IsMaintainedByCrowdin, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneTime}">
+                            <Image
+                                Width="32"
+                                Height="32"
+                                VerticalAlignment="Center"
+                                Source="{ThemeResource LogoCrowdin}"
+                                Stretch="Uniform"/>
+                        </Border>
+                        <Border
+                            VerticalAlignment="Center"
+                            CornerRadius="8"
+                            Visibility="{x:Bind IsMaintainedByGemini, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneTime}">
+                            <Image
+                                Width="32"
+                                Height="32"
+                                VerticalAlignment="Center"
+                                Source="{ThemeResource LogoGemini}"
+                                Stretch="Uniform"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </DataTemplate>
+
+            <DataTemplate x:Key="DownloadSummaryTemplate" x:DataType="shvg:DownloadSummary">
+                <Border
+                    Width="220"
+                    Margin="0,0,4,4"
+                    Style="{StaticResource BorderCardStyle}">
+                    <StackPanel Margin="8">
+                        <TextBlock Text="{x:Bind FileName, Mode=OneWay}"/>
+                        <ProgressBar
+                            Margin="0,4,0,0"
+                            Maximum="1"
+                            Value="{x:Bind ProgressValue, Mode=OneWay}"/>
+                        <TextBlock Opacity="0.6" Style="{StaticResource CaptionTextBlockStyle}">
+                            <Run Text="{x:Bind Description, Mode=OneWay}"/>
+                            <Run Text=" "/>
+                            <Run Text="{x:Bind Speed, Mode=OneWay}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}" shuxcth:MaterialBackground.NativeBrush="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
+        <Image
+            Grid.RowSpan="2"
+            MaxWidth="480"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Opacity="0.20"
+            Source="ms-appx:///Resource/WelcomeView_Background.png"/>
+        <cwc:SwitchPresenter
+            Grid.Row="0"
+            HorizontalContentAlignment="Stretch"
+            VerticalContentAlignment="Stretch"
+            ContentTransitions="{ThemeResource EntranceThemeTransitions}"
+            Value="{x:Bind shvg:GuideNavigation.VisibleState(DataContext.State), Mode=OneWay}">
+            <!--  Language  -->
+            <cwc:Case Value="{shuxm:UInt32 Value=0}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="100"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
+                    <shuxce:TextMorphEffect
+                        Grid.Row="0"
+                        BlurAmount="5"
+                        ColorBrush="{ThemeResource TextFillColorPrimary}"
+                        Delimiter="+"
+                        EffectFontSize="36"
+                        EffectHorizontalAlignment="Center"
+                        EffectVerticalAlignment="Center"
+                        Text="{Binding AllCulturesWelcomeText}"/>
+                    <Border
+                        Grid.Row="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Style="{ThemeResource BorderShimmerStyle}">
+                        <GridView
+                            Padding="0,0,-12,-12"
+                            ItemContainerStyle="{ThemeResource LargeGridViewItemStyle}"
+                            ItemTemplate="{StaticResource LanguageTemplate}"
+                            ItemsSource="{Binding CultureOptions.Cultures}"
+                            SelectedItem="{Binding SelectedCulture, Mode=TwoWay}"
+                            SelectionMode="Single"/>
+                    </Border>
+
+                    <StackPanel
+                        Grid.Row="2"
+                        Margin="16"
+                        HorizontalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <shuxcc:HorizontalCard>
+                            <shuxcc:HorizontalCard.Left>
+                                <Border VerticalAlignment="Center" CornerRadius="8">
+                                    <Image
+                                        Width="32"
+                                        Height="32"
+                                        VerticalAlignment="Center"
+                                        Source="{ThemeResource LogoDGPStudio}"
+                                        Stretch="Uniform"/>
+                                </Border>
+                            </shuxcc:HorizontalCard.Left>
+                            <shuxcc:HorizontalCard.Right>
+                                <TextBlock
+                                    Margin="6,0"
+                                    VerticalAlignment="Center"
+                                    Text="{shuxm:ResourceString Name=ViewGuideStepLanguageMaintainedByHutao}"/>
+                            </shuxcc:HorizontalCard.Right>
+                        </shuxcc:HorizontalCard>
+                        <shuxcc:HorizontalCard>
+                            <shuxcc:HorizontalCard.Left>
+                                <Border VerticalAlignment="Center" CornerRadius="8">
+                                    <Image
+                                        Width="32"
+                                        Height="32"
+                                        VerticalAlignment="Center"
+                                        Source="{ThemeResource LogoCrowdin}"
+                                        Stretch="Uniform"/>
+                                </Border>
+                            </shuxcc:HorizontalCard.Left>
+                            <shuxcc:HorizontalCard.Right>
+                                <TextBlock
+                                    Margin="6,0"
+                                    VerticalAlignment="Center"
+                                    Text="{shuxm:ResourceString Name=ViewGuideStepLanguageMaintainedByCrowdin}"/>
+                            </shuxcc:HorizontalCard.Right>
+                        </shuxcc:HorizontalCard>
+                        <shuxcc:HorizontalCard>
+                            <shuxcc:HorizontalCard.Left>
+                                <Border VerticalAlignment="Center" CornerRadius="8">
+                                    <Image
+                                        Width="32"
+                                        Height="32"
+                                        VerticalAlignment="Center"
+                                        Source="{ThemeResource LogoGemini}"
+                                        Stretch="Uniform"/>
+                                </Border>
+                            </shuxcc:HorizontalCard.Left>
+                            <shuxcc:HorizontalCard.Right>
+                                <TextBlock
+                                    Margin="6,0"
+                                    VerticalAlignment="Center"
+                                    Text="{shuxm:ResourceString Name=ViewGuideStepLanguageMaintainedByGemini}"/>
+                            </shuxcc:HorizontalCard.Right>
+                        </shuxcc:HorizontalCard>
+                    </StackPanel>
+                </Grid>
+            </cwc:Case>
+
+            <!--  Document  -->
+            <cwc:Case Value="{shuxm:UInt32 Value=1}">
+                <Grid
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition Width="auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Image
+                        Grid.Column="0"
+                        Height="152"
+                        Source="ms-appx:///Assets/InAppLogo.png"/>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Spacing="8">
+                        <StackPanel.Resources>
+                            <Style BasedOn="{StaticResource DefaultCheckBoxStyle}" TargetType="CheckBox">
+                                <Setter Property="FontSize" Value="16"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="16"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                        </StackPanel.Resources>
+                        <!--  Agreement checkboxes: grid for Chinese locales (zh*), vertical stack for others  -->
+                        <Grid
+                            Margin="0,8,0,0"
+                            ColumnSpacing="12"
+                            RowSpacing="4"
+                            Visibility="{Binding AgreementUseGrid, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+
+                            <wl:LiquidGlassCheckBox
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                IsChecked="{Binding IsTermOfServiceAgreed, Mode=TwoWay}">
+                                <TextBlock>
+                                    <TextBlock.Inlines>
+                                        <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
+                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/tos.html">
+                                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementTermOfService}"/>
+                                        </Hyperlink>
+                                    </TextBlock.Inlines>
+                                </TextBlock>
+                            </wl:LiquidGlassCheckBox>
+
+                            <wl:LiquidGlassCheckBox
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                IsChecked="{Binding IsPrivacyPolicyAgreed, Mode=TwoWay}">
+                                <TextBlock>
+                                    <TextBlock.Inlines>
+                                        <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
+                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/privacy-notice.html">
+                                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementPrivacyPolicy}"/>
+                                        </Hyperlink>
+                                    </TextBlock.Inlines>
+                                </TextBlock>
+                            </wl:LiquidGlassCheckBox>
+
+                            <wl:LiquidGlassCheckBox
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                IsChecked="{Binding IsIssueReportAgreed, Mode=TwoWay}">
+                                <TextBlock>
+                                    <TextBlock.Inlines>
+                                        <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
+                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/bug-report.html">
+                                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIssueReport}"/>
+                                        </Hyperlink>
+                                    </TextBlock.Inlines>
+                                </TextBlock>
+                            </wl:LiquidGlassCheckBox>
+
+                            <wl:LiquidGlassCheckBox
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                IsChecked="{Binding IsOpenSourceLicenseAgreed, Mode=TwoWay}">
+                                <TextBlock>
+                                    <TextBlock.Inlines>
+                                        <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
+                                        <Hyperlink NavigateUri="https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE">
+                                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementOpenSourceLicense}"/>
+                                        </Hyperlink>
+                                    </TextBlock.Inlines>
+                                </TextBlock>
+                            </wl:LiquidGlassCheckBox>
+
+                            <wl:LiquidGlassCheckBox
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                IsChecked="{Binding IsAgreementCopyAgreed, Mode=TwoWay}">
+                                <TextBlock Text="{Binding AgreementCopyTarget}" TextWrapping="Wrap"/>
+                            </wl:LiquidGlassCheckBox>
+                        </Grid>
+
+                        <!--  Vertical layout for non-Chinese locales  -->
+                        <StackPanel Margin="0,8,0,0" Visibility="{Binding AgreementUseGrid, Converter={StaticResource BoolToVisibilityRevertConverter}}">
+                            <wl:LiquidGlassCheckBox
+                                Margin="0,4,0,0"
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                IsChecked="{Binding IsTermOfServiceAgreed, Mode=TwoWay}">
+                                <TextBlock>
+                                    <TextBlock.Inlines>
+                                        <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
+                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/tos.html">
+                                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementTermOfService}"/>
+                                        </Hyperlink>
+                                    </TextBlock.Inlines>
+                                </TextBlock>
+                            </wl:LiquidGlassCheckBox>
+
+                            <wl:LiquidGlassCheckBox
+                                Margin="0,4,0,0"
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                IsChecked="{Binding IsPrivacyPolicyAgreed, Mode=TwoWay}">
+                                <TextBlock>
+                                    <TextBlock.Inlines>
+                                        <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
+                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/privacy-notice.html">
+                                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementPrivacyPolicy}"/>
+                                        </Hyperlink>
+                                    </TextBlock.Inlines>
+                                </TextBlock>
+                            </wl:LiquidGlassCheckBox>
+
+                            <wl:LiquidGlassCheckBox
+                                Margin="0,4,0,0"
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                IsChecked="{Binding IsIssueReportAgreed, Mode=TwoWay}">
+                                <TextBlock>
+                                    <TextBlock.Inlines>
+                                        <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
+                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/bug-report.html">
+                                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIssueReport}"/>
+                                        </Hyperlink>
+                                    </TextBlock.Inlines>
+                                </TextBlock>
+                            </wl:LiquidGlassCheckBox>
+
+                            <wl:LiquidGlassCheckBox
+                                Margin="0,4,0,0"
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                IsChecked="{Binding IsOpenSourceLicenseAgreed, Mode=TwoWay}">
+                                <TextBlock>
+                                    <TextBlock.Inlines>
+                                        <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
+                                        <Hyperlink NavigateUri="https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE">
+                                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementOpenSourceLicense}"/>
+                                        </Hyperlink>
+                                    </TextBlock.Inlines>
+                                </TextBlock>
+                            </wl:LiquidGlassCheckBox>
+
+                            <wl:LiquidGlassCheckBox
+                                Margin="0,4,0,0"
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                IsChecked="{Binding IsDownStreamAgreed, Mode=TwoWay}">
+                                <TextBlock>
+                                    <TextBlock.Inlines>
+                                        <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementDownStream}"/>
+                                    </TextBlock.Inlines>
+                                </TextBlock>
+                            </wl:LiquidGlassCheckBox>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </cwc:Case>
+
+            <!--  Environment  -->
+            <cwc:Case Value="{shuxm:UInt32 Value=2}">
+                <Grid>
+                    <StackPanel
+                        Margin="16"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="{ThemeResource SettingsCardSpacing}">
+                        <TextBlock
+                            Margin="1,0,0,5"
+                            Style="{StaticResource TitleTextBlockStyle}"
+                            Text="Segoe Fluent Icons"/>
+                        <StackPanel
+                            Margin="0,8"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <!--  PUA E700-E900  -->
+                            <FontIcon FontSize="{StaticResource SubtitleTextBlockFontSize}" Glyph="&#xE8DF;"/>
+                            <!--  PUA EA00-EC00  -->
+                            <FontIcon FontSize="{StaticResource SubtitleTextBlockFontSize}" Glyph="&#xEF58;"/>
+                            <!--  PUA ED00-EF00  -->
+                            <FontIcon FontSize="{StaticResource SubtitleTextBlockFontSize}" Glyph="&#xED56;"/>
+                            <!--  PUA F000-F200  -->
+                            <FontIcon FontSize="{StaticResource SubtitleTextBlockFontSize}" Glyph="&#xF012;"/>
+                            <!--  PUA F300-F500  -->
+                            <FontIcon FontSize="{StaticResource SubtitleTextBlockFontSize}" Glyph="&#xF439;"/>
+                            <!--  PUA F600-F800  -->
+                            <FontIcon FontSize="{StaticResource SubtitleTextBlockFontSize}" Glyph="&#xF6A9;"/>
+                        </StackPanel>
+                        <TextBlock>
+                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepEnvironmentFontDescription1}"/>
+                            <Hyperlink NavigateUri="https://aka.ms/SegoeFluentIcons">
+                                <Run Text="Microsoft"/>
+                            </Hyperlink>
+                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepEnvironmentFontDescription2}"/>
+                        </TextBlock>
+                        <TextBlock Text="{shuxm:ResourceString Name=ViewGuideStepEnvironmentAfterInstallDescription}"/>
+                        <TextBlock
+                            Margin="1,32,0,5"
+                            Style="{StaticResource TitleTextBlockStyle}"
+                            Text="{shuxm:ResourceString Name=ViewPageSettingWebview2Header}"/>
+                        <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{Binding RuntimeOptions.WebView2Version}"/>
+                        <TextBlock>
+                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepEnvironmentWebView2Description1}"/>
+                            <Hyperlink NavigateUri="https://go.microsoft.com/fwlink/p/?LinkId=2124703">
+                                <Run Text="Microsoft"/>
+                            </Hyperlink>
+                            <Run Text="{shuxm:ResourceString Name=ViewGuideStepEnvironmentWebView2Description2}"/>
+                        </TextBlock>
+                        <TextBlock Text="{shuxm:ResourceString Name=ViewGuideStepEnvironmentAfterInstallDescription}"/>
+                    </StackPanel>
+                </Grid>
+            </cwc:Case>
+
+            <!--  DataFolder  -->
+            <cwc:Case Value="{shuxm:UInt32 Value=3}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel
+                        Grid.Row="0"
+                        Margin="16"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="{ThemeResource SettingsCardSpacing}">
+                        <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewGuideStepDataFolderHeader}"/>
+                        <cwc:SettingsCard
+                            HorizontalAlignment="Stretch"
+                            ActionIcon="{shuxm:FontIcon Glyph=&#xE76C;}"
+                            ActionIconToolTip="{shuxm:ResourceString Name=ViewPageSettingStorageSetAction}"
+                            Command="{Binding SetDataFolderCommand}"
+                            Description="{Binding RuntimeOptions.DataFolder}"
+                            Header="{shuxm:ResourceString Name=ViewPageSettingSetDataFolderHeader}"
+                            IsClickEnabled="{Binding IsSetDataFolderEnabled}"/>
+                    </StackPanel>
+
+                    <TextBlock
+                        Grid.Row="1"
+                        Margin="16"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        HorizontalTextAlignment="Center"
+                        Opacity="0.7"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{shuxm:ResourceString Name=ViewGuideStepDataFolderHint}"/>
+                </Grid>
+            </cwc:Case>
+
+            <!--  CommonSetting  -->
+            <cwc:Case Value="{shuxm:UInt32 Value=4}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel
+                        Grid.Row="0"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <StackPanel
+                            Margin="16"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Orientation="Vertical">
+                            <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewPageSettingHomeAnnouncementRegionHeader}"/>
+                            <ListView
+                                MinWidth="320"
+                                Margin="0,8,0,0"
+                                DisplayMemberPath="Name"
+                                ItemsSource="{Binding AppOptions.LazyRegions.Value}"
+                                SelectedItem="{Binding SelectedRegion, Mode=TwoWay}"/>
+                            <!--  TODO: Add more common settings here in the future, such as theme and accent color.  -->
+                            <!--  Separator  -->
+                            <!--<Border
+                            Width="1"
+                            Height="24"
+                            Margin="8,0"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource TextFillColorDisabledBrush}"/>-->
+
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Row="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <wl:LiquidGlassButton
+                            shuxcth:ControlMaterialState.IsManaged="True"
+                            Command="{Binding CreateGameLaunchShortcutCommand}"
+                            Content="{shuxm:ResourceString Name=ViewPageLaunchGameCreateGameLaunchShortcut}"
+                            Style="{ThemeResource AccentButtonStyle}"/>
+
+                        <!--  Separator  -->
+                        <Border
+                            Width="1"
+                            Height="24"
+                            Margin="8,0"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource TextFillColorDisabledBrush}"/>
+
+                        <wl:LiquidGlassButton
+                            shuxcth:ControlMaterialState.IsManaged="True"
+                            Command="{Binding CreateDesktopShortcutCommand}"
+                            Content="{shuxm:ResourceString Name=ViewPageSettingCreateDesktopShortcutDescription}"
+                            Style="{ThemeResource AccentButtonStyle}"/>
+                    </StackPanel>
+
+                    <TextBlock
+                        Grid.Row="2"
+                        Margin="16"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        HorizontalTextAlignment="Center"
+                        Opacity="0.7"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{shuxm:ResourceString Name=ViewGuideStepCommonSettingHint}"/>
+                </Grid>
+            </cwc:Case>
+
+            <!--  Material  -->
+            <cwc:Case Value="{shuxm:UInt32 Value=7}">
+                <ScrollViewer
+                    HorizontalScrollBarVisibility="Disabled"
+                    HorizontalScrollMode="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel
+                        MaxWidth="820"
+                        Margin="32"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="12">
+                        <FontIcon FontSize="44" Glyph="&#xE790;"/>
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Style="{StaticResource TitleTextBlockStyle}"
+                            Text="{shuxm:ResourceString Name=ViewGuideMaterialTitle}"/>
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{shuxm:ResourceString Name=ViewGuideMaterialDescription}"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap"/>
+                        <ComboBox
+                            MinWidth="220"
+                            HorizontalAlignment="Center"
+                            shuxcth:ComboBoxPopupLifetime.IsManaged="True"
+                            Header="{shuxm:ResourceString Name=ViewPageSettingControlMaterialHeader}"
+                            SelectedIndex="{x:Bind DataContext.ControlMaterialState, Mode=OneWay}"
+                            SelectionChanged="OnControlMaterialSelectionChanged">
+                            <ComboBoxItem Content="{shuxm:ResourceString Name=ViewPageSettingControlMaterialDefault}"/>
+                            <ComboBoxItem Content="{shuxm:ResourceString Name=ViewPageSettingControlMaterialLiquidGlass}"/>
+                        </ComboBox>
+
+                        <Grid
+                            Height="300"
+                            Margin="0,12,0,0"
+                            cw:UIElementExtensions.ClipToBounds="True"
+                            Background="#FF17233D"
+                            CornerRadius="20">
+                            <Canvas IsHitTestVisible="False">
+                                <Ellipse
+                                    Canvas.Left="30"
+                                    Canvas.Top="24"
+                                    Width="220"
+                                    Height="220"
+                                    Fill="#FF28C4D8"/>
+                                <Ellipse
+                                    Canvas.Left="520"
+                                    Canvas.Top="68"
+                                    Width="230"
+                                    Height="230"
+                                    Fill="#FFE94B79"/>
+                                <Rectangle
+                                    Canvas.Left="80"
+                                    Canvas.Top="128"
+                                    Width="670"
+                                    Height="54"
+                                    Fill="#FFF4C542"
+                                    RenderTransformOrigin="0.5,0.5">
+                                    <Rectangle.RenderTransform>
+                                        <RotateTransform Angle="-9"/>
+                                    </Rectangle.RenderTransform>
+                                </Rectangle>
+                            </Canvas>
+                            <shuxcth:MaterialSwap Margin="36">
+                                <shuxcth:MaterialSwap.Native>
+                                    <Border
+                                        Padding="24"
+                                        Background="{ThemeResource SystemControlAcrylicElementBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="0"
+                                        CornerRadius="16">
+                                        <StackPanel VerticalAlignment="Center" Spacing="12">
+                                            <FontIcon FontSize="32" Glyph="&#xE8A5;"/>
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                FontSize="22"
+                                                FontWeight="SemiBold"
+                                                Text="{shuxm:ResourceString Name=ViewPageSettingControlMaterialDefault}"/>
+                                            <StackPanel
+                                                HorizontalAlignment="Center"
+                                                Orientation="Horizontal"
+                                                Spacing="12">
+                                                <wl:LiquidGlassButton
+                                                    x:Name="GuidePreviewButton1"
+                                                    shuxcth:ControlMaterialState.IsManaged="True"
+                                                    Content="Button"/>
+                                                <wl:LiquidGlassToggleSwitch
+                                                    x:Name="GuidePreviewToggleSwitch2"
+                                                    shuxcth:ControlMaterialState.IsManaged="True"
+                                                    Header="Switch"
+                                                    IsOn="True"/>
+                                                <shuxcth:MaterialSwap Width="150">
+                                                    <shuxcth:MaterialSwap.Native>
+                                                        <Slider x:Name="GuidePreviewSlider3" Value="60"/>
+                                                    </shuxcth:MaterialSwap.Native>
+                                                    <shuxcth:MaterialSwap.Glass>
+                                                        <wl:LiquidGlassSlider shuxcth:ControlMaterialState.IsManaged="True" Value="60"/>
+                                                    </shuxcth:MaterialSwap.Glass>
+                                                </shuxcth:MaterialSwap>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </shuxcth:MaterialSwap.Native>
+                                <shuxcth:MaterialSwap.Glass>
+                                    <wl:LiquidGlassCard
+                                        Padding="24"
+                                        shuxcth:ControlMaterialState.IsManaged="True"
+                                        CornerRadius="42">
+                                        <wl:LiquidGlassCard.GlassBrush>
+                                            <hlsl:LiquidGlassBrush
+                                                BlurRadius="0"
+                                                BorderThickness="0"
+                                                CornerRadius="42"
+                                                GlassThickness="10"
+                                                InnerShadowStrength="0.1"
+                                                MagnificationStrength="45"
+                                                MaterialOpacity="1"
+                                                RefractionStrength="50"
+                                                RefractiveIndex="3"
+                                                Saturation="1"
+                                                SpecularSaturation="1"/>
+                                        </wl:LiquidGlassCard.GlassBrush>
+                                        <StackPanel VerticalAlignment="Center" Spacing="12">
+                                            <FontIcon FontSize="32" Glyph="&#xE790;"/>
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                FontSize="22"
+                                                FontWeight="SemiBold"
+                                                Text="{shuxm:ResourceString Name=ViewPageSettingControlMaterialLiquidGlass}"/>
+                                            <StackPanel
+                                                HorizontalAlignment="Center"
+                                                Orientation="Horizontal"
+                                                Spacing="12">
+                                                <wl:LiquidGlassButton
+                                                    x:Name="GuidePreviewButton4"
+                                                    shuxcth:ControlMaterialState.IsManaged="True"
+                                                    Content="Button"/>
+                                                <wl:LiquidGlassToggleSwitch
+                                                    x:Name="GuidePreviewToggleSwitch5"
+                                                    shuxcth:ControlMaterialState.IsManaged="True"
+                                                    Header="Switch"
+                                                    IsOn="True"/>
+                                                <shuxcth:MaterialSwap Width="150">
+                                                    <shuxcth:MaterialSwap.Native>
+                                                        <Slider x:Name="GuidePreviewSlider6" Value="60"/>
+                                                    </shuxcth:MaterialSwap.Native>
+                                                    <shuxcth:MaterialSwap.Glass>
+                                                        <wl:LiquidGlassSlider shuxcth:ControlMaterialState.IsManaged="True" Value="60"/>
+                                                    </shuxcth:MaterialSwap.Glass>
+                                                </shuxcth:MaterialSwap>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </wl:LiquidGlassCard>
+                                </shuxcth:MaterialSwap.Glass>
+                            </shuxcth:MaterialSwap>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </cwc:Case>
+
+            <!--  StaticResourceSetting  -->
+            <cwc:Case Value="{shuxm:UInt32 Value=5}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid
+                        Grid.Row="0"
+                        Margin="72"
+                        HorizontalAlignment="Center"
+                        ColumnSpacing="32">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <cwc:ConstrainedBox Grid.Column="0" AspectRatio="1:1">
+                            <Border cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                                <Grid
+                                    BorderBrush="{x:Null}"
+                                    BorderThickness="0"
+                                    Style="{ThemeResource GridCardStyle}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition/>
+                                        <RowDefinition Height="auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <Image
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Source="ms-appx:///Resource/GuideStaticResourceQualityComparison.png"/>
+                                        <Rectangle
+                                            Width="2"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Stretch"
+                                            Fill="White"/>
+                                    </Grid>
+                                    <Grid
+                                        Grid.Row="1"
+                                        Padding="16"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Bottom"
+                                        Background="{ThemeResource ContentDialogBackground}"
+                                        BorderThickness="0,1,0,0"
+                                        CornerRadius="{ThemeResource ControlCornerRadiusBottom}"
+                                        Style="{ThemeResource GridCardStyle}">
+                                        <StackPanel HorizontalAlignment="Left" Orientation="Vertical">
+                                            <TextBlock Text="{shuxm:ResourceString Name=ViewModelGuideStaticResourceQualityHigh}" TextAlignment="Left"/>
+                                            <TextBlock Text="233 KB" TextAlignment="Left"/>
+                                        </StackPanel>
+                                        <StackPanel HorizontalAlignment="Right" Orientation="Vertical">
+                                            <TextBlock Text="{shuxm:ResourceString Name=ViewModelGuideStaticResourceQualityRaw}" TextAlignment="Right"/>
+                                            <TextBlock Text="1030 KB" TextAlignment="Right"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </cwc:ConstrainedBox>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                            <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewGuideStepStaticResourceSettingQualityHeader}"/>
+                            <ListView
+                                MinWidth="320"
+                                Margin="0,8,0,32"
+                                DisplayMemberPath="Name"
+                                ItemsSource="{Binding StaticResourceOptions.ImageQualities}"
+                                SelectedItem="{Binding StaticResourceOptions.ImageQuality, Mode=TwoWay}"/>
+                            <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewGuideStepStaticResourceSettingMinimumHeader}"/>
+                            <ListView
+                                MinWidth="320"
+                                Margin="0,8,0,32"
+                                DisplayMemberPath="Name"
+                                ItemsSource="{Binding StaticResourceOptions.ImageArchives}"
+                                SelectedItem="{Binding StaticResourceOptions.ImageArchive, Mode=TwoWay}"/>
+                            <TextBlock Margin="0,16,0,0" Text="{Binding StaticResourceOptions.SizeInformationText, Mode=OneWay}"/>
+                            <cwc:SettingsCard
+                                MaxWidth="720"
+                                Margin="0,16,0,0"
+                                Description="{Binding StaticResourceOptions.BundledImagesDescription, Mode=OneWay}"
+                                Header="{shuxm:ResourceString Name=ViewGuideBundledImagesHeader}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock
+                        Grid.Row="1"
+                        Margin="16"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        HorizontalTextAlignment="Center"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{shuxm:ResourceString Name=ViewGuideStepStaticResourceSettingHint}"/>
+                </Grid>
+            </cwc:Case>
+
+            <!--  StaticResourceBegin  -->
+            <cwc:Case Value="{shuxm:UInt32 Value=6}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock
+                        Grid.Row="0"
+                        Margin="33,16,0,5"
+                        Style="{StaticResource BaseTextBlockStyle}"
+                        Text="{shuxm:ResourceString Name=ViewWelcomeBase}"/>
+
+                    <ScrollViewer
+                        Grid.Row="1"
+                        Margin="32,0"
+                        HorizontalAlignment="Left">
+                        <ItemsControl
+                            Margin="0,0,-4,0"
+                            HorizontalAlignment="Left"
+                            ItemContainerTransitions="{StaticResource ListViewLikeThemeTransitions}"
+                            ItemTemplate="{StaticResource DownloadSummaryTemplate}"
+                            ItemsPanel="{StaticResource WrapPanelSpacing0Template}"
+                            ItemsSource="{Binding DownloadSummaries}"/>
+                    </ScrollViewer>
+
+                    <Grid Grid.Row="2" Margin="16">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            HorizontalTextAlignment="Center"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{shuxm:ResourceString Name=ViewGuideStepStaticResourceDownloadIncompleteHint}"/>
+                        <wl:LiquidGlassButton
+                            Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibilityConverter}}"
+                            shuxcth:ControlMaterialState.IsManaged="True"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Command="{Binding SkipDownloadCommand}"
+                            Content="{shuxm:ResourceString Name=ViewModelGuideActionSkipDownload}"
+                            Style="{ThemeResource AccentButtonStyle}"/>
+                    </Grid>
+                </Grid>
+
+            </cwc:Case>
+        </cwc:SwitchPresenter>
+        <Grid Grid.Row="1">
+            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                <cwc:Segmented
+                    Margin="16"
+                    HorizontalAlignment="Center"
+                    IsHitTestVisible="False"
+                    Loaded="OnGuideProgressLoaded"
+                    SelectedIndex="{x:Bind shvg:GuideNavigation.StepIndex(DataContext.State), Mode=OneWay}">
+                    <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xF2B7;}"/>
+                    <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xF28B;}"/>
+                    <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE81E;}"/>
+                    <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE8B7;}"/>
+                    <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE713;}"/>
+                    <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE8BA;}"/>
+                    <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE8B9;}"/>
+                    <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE790;}"/>
+                </cwc:Segmented>
+                <wl:LiquidGlassButton
+                    shuxcth:ControlMaterialState.IsManaged="True"
+                    Command="{Binding NextOrCompleteCommand}"
+                    Content="{Binding NextOrCompleteButtonText}"
+                    IsEnabled="{Binding IsNextOrCompleteButtonEnabled}"
+                    Style="{ThemeResource AccentButtonStyle}"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

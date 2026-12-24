@@ -1,0 +1,183 @@
+<UserControl
+    x:Class="Snap.Hutao.Remastered.UI.Xaml.View.Specialized.CountdownCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cw="using:CommunityToolkit.WinUI"
+    xmlns:cwc="using:CommunityToolkit.WinUI.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:essential="using:WinUI3Package"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shuxc="using:Snap.Hutao.Remastered.UI.Xaml.Control"
+    xmlns:shuxcc="using:Snap.Hutao.Remastered.UI.Xaml.Control.Card"
+    xmlns:shuxci="using:Snap.Hutao.Remastered.UI.Xaml.Control.Image"
+    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
+    xmlns:shvg="using:Snap.Hutao.Remastered.ViewModel.GachaLog"
+    xmlns:wl="using:WinUI.LiquidGlass"
+    cw:Effects.Shadow="{ThemeResource CompatCardShadow}"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="CountdownHistoryTemplate" x:DataType="shvg:CountdownHistory">
+            <Grid>
+                <shuxci:CachedImage
+                    Width="300"
+                    CornerRadius="{ThemeResource ControlCornerRadius}"
+                    Source="{x:Bind Banner, Mode=OneWay}"/>
+                <Border Background="{ThemeResource DarkOnlyOverlayMaskColorBrush}" IsHitTestVisible="False"/>
+                <Grid Padding="8" VerticalAlignment="Stretch">
+                    <Grid.Background>
+                        <LinearGradientBrush StartPoint="0,1" EndPoint="0.6,0">
+                            <LinearGradientBrush.GradientStops>
+                                <GradientStop Offset="0" Color="#80000000"/>
+                                <GradientStop Offset="1" Color="Transparent"/>
+                            </LinearGradientBrush.GradientStops>
+                        </LinearGradientBrush>
+                    </Grid.Background>
+                    <StackPanel VerticalAlignment="Bottom">
+                        <TextBlock
+                            Foreground="#FFFFFFFF"
+                            Style="{StaticResource BaseTextBlockStyle}"
+                            Text="{x:Bind FormattedVersionOrder, Mode=OneWay}"/>
+                        <TextBlock
+                            Foreground="#FFFFFFFF"
+                            Style="{StaticResource BaseTextBlockStyle}"
+                            Text="{x:Bind FormattedTime, Mode=OneWay}"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="CountdownTemplate" x:DataType="shvg:Countdown">
+            <Grid
+                Margin="8,0,8,4"
+                Padding="8"
+                ColumnSpacing="8"
+                Style="{ThemeResource SecondaryGridCardStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="auto"/>
+                </Grid.ColumnDefinitions>
+
+                <shuxcc:VerticalCard Width="66">
+                    <shuxcc:VerticalCard.Top>
+                        <shuxc:ItemIcon
+                            Width="64"
+                            Height="64"
+                            Icon="{x:Bind Item.Icon, Mode=OneWay}"
+                            Quality="{x:Bind Item.Quality, Mode=OneWay}"/>
+                    </shuxcc:VerticalCard.Top>
+                    <shuxcc:VerticalCard.Bottom>
+                        <TextBlock
+                            Margin="2,0"
+                            HorizontalTextAlignment="Center"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind Item.Name, Mode=OneWay}"
+                            TextWrapping="NoWrap"/>
+                    </shuxcc:VerticalCard.Bottom>
+                </shuxcc:VerticalCard>
+
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock
+                        Grid.Row="0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource BaseTextBlockStyle}"
+                        Text="{x:Bind FormattedCountdown, Mode=OneWay}"/>
+                    <TextBlock
+                        Grid.Row="1"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Opacity="0.8"
+                        Text="{x:Bind FormattedLastTime, Mode=OneWay}"/>
+                    <TextBlock
+                        Grid.Row="2"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Opacity="0.6"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind FormattedVersionOrder, Mode=OneWay}"/>
+                </Grid>
+
+                <wl:LiquidGlassButton
+                    Grid.Column="2"
+                    VerticalAlignment="Bottom"
+                    MinWidth="32"
+                    MinHeight="32"
+                    Padding="0"
+                    shuxcth:ControlMaterialState.IsManaged="True"
+                    Content="&#xE81C;"
+                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                    Opacity="0.7"
+                    Style="{ThemeResource SettingButtonStyle}">
+                    <wl:LiquidGlassButton.Flyout>
+                        <Flyout
+                            essential:FlyoutHelper.AcrylicWorkaround="True"
+                            FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding0Style}"
+                            Placement="Right"
+                            ShouldConstrainToRootBounds="False">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="auto"/>
+                                    <RowDefinition/>
+                                </Grid.RowDefinitions>
+                                <Grid
+                                    Grid.Row="0"
+                                    shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
+                                    shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <TextBlock
+                                        MaxWidth="300"
+                                        Margin="8"
+                                        VerticalAlignment="Center"
+                                        HorizontalTextAlignment="Center"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="{x:Bind FormattedHistoryCount, Mode=OneWay}"/>
+                                </Grid>
+                                <ListView
+                                    Grid.Row="1"
+                                    MaxHeight="640"
+                                    Margin="8,4,8,8"
+                                    ItemContainerStyle="{ThemeResource NoneSelectionListViewItemStyle}"
+                                    ItemTemplate="{StaticResource CountdownHistoryTemplate}"
+                                    ItemsSource="{x:Bind Histories, Mode=OneWay}"
+                                    SelectionMode="None"/>
+                            </Grid>
+                        </Flyout>
+                    </wl:LiquidGlassButton.Flyout>
+                </wl:LiquidGlassButton>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border Style="{ThemeResource AcrylicBorderCardStyle}">
+        <Grid RowSpacing="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <Border
+                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoCardBrush}"
+                shuxcth:MaterialBackground.NativeBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,0,0,1">
+                <TextBlock
+                    Margin="16,12"
+                    Style="{StaticResource SubtitleTextBlockStyle}"
+                    Text="{x:Bind Title}"/>
+            </Border>
+            <ListView
+                Grid.Row="1"
+                ItemContainerStyle="{ThemeResource NoneSelectionListViewItemStyle}"
+                ItemTemplate="{StaticResource CountdownTemplate}"
+                ItemsSource="{x:Bind Countdowns, Mode=OneWay}"
+                SelectionMode="None"/>
+        </Grid>
+    </Border>
+</UserControl>

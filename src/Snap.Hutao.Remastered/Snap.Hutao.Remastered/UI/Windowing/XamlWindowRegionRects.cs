@@ -1,0 +1,66 @@
+// Copyright (c) DGP Studio. All rights reserved.
+// Licensed under the MIT license.
+
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Snap.Hutao.Remastered.Core.Graphics;
+using Snap.Hutao.Remastered.UI.Windowing.Abstraction;
+using Windows.Foundation;
+using Windows.Graphics;
+
+namespace Snap.Hutao.Remastered.UI.Windowing;
+
+public static class XamlWindowRegionRects
+{
+    public static void Update(Window window)
+    {
+        if (XamlApplicationLifetime.Exiting || window.Content is not FrameworkElement { IsLoaded: true }) return;
+        if (window is not IXamlWindowExtendContentIntoTitleBar xamlWindow)
+        {
+            return;
+        }
+
+        // E_UNEXPECTED will be thrown if the Content is not loaded.
+        if (!xamlWindow.TitleBarCaptionAccess.IsLoaded)
+        {
+            return;
+        }
+
+        InputNonClientPointerSource inputNonClientPointerSource = InputNonClientPointerSource.GetForWindowId(window.AppWindow.Id);
+        {
+            FrameworkElement element = xamlWindow.TitleBarCaptionAccess;
+            Point position = element.TransformToVisual(window.Content).TransformPoint(default);
+            RectInt32 rect = RectInt32Convert.RectInt32(position, element.ActualSize).Scale(window.RasterizationScale);
+            if (element.Visibility is Visibility.Visible && rect.Size > 0)
+                inputNonClientPointerSource.SetRegionRects(NonClientRegionKind.Caption, [rect]);
+            else
+                inputNonClientPointerSource.ClearRegionRects(NonClientRegionKind.Caption);
+        }
+
+        List<RectInt32> passthrough = [];
+        foreach (FrameworkElement element in xamlWindow.TitleBarPassthrough)
+        {
+            if (!element.IsLoaded || element.Visibility is not Visibility.Visible)
+            {
+                continue;
+            }
+
+            Point position = element.TransformToVisual(window.Content).TransformPoint(default);
+            RectInt32 rect = RectInt32Convert.RectInt32(position, element.ActualSize).Scale(window.RasterizationScale);
+
+            if (rect.Size > 0)
+            {
+                passthrough.Add(rect);
+            }
+        }
+
+        if (passthrough.Count > 0)
+        {
+            inputNonClientPointerSource.SetRegionRects(NonClientRegionKind.Passthrough, [.. passthrough]);
+        }
+        else
+        {
+            inputNonClientPointerSource.ClearRegionRects(NonClientRegionKind.Passthrough);
+        }
+    }
+}
