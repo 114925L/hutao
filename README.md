@@ -36,7 +36,7 @@
         </a>
       </td>
       <td align="center" style="padding:0 10px;">
-        <img src="https://img.shields.io/github/downloads/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/total.svg?style=flat" alt="Downloads"/>
+        <img src="[https://img.shields.io/github/downloads/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/total.svg?style=flat](https://github.com/114925L/hutao/releases/tag/v2.0.2-local)" alt="Downloads"/>
       </td>
     </tr>
   </table>
@@ -68,6 +68,7 @@ You can download the latest version installer from GitHub Releases page to insta
 
 ## 资源
 **以下地址已失效** 
+
 **官网：**  
 https://snaphutaorp.org/
 
