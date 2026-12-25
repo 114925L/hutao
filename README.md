@@ -32,11 +32,11 @@
       </td>
       <td align="center" style="padding:0 10px;">
         <a href="https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/releases/latest">
-          <img src="https://img.shields.io/github/release/SnapHutaoRemasteringProject/Snap.Hutao.Remastered?style=flat" alt="Release"/>
+          <img src="[https://img.shields.io/github/release/SnapHutaoRemasteringProject/Snap.Hutao.Remastered?style=flat](https://github.com/114925L/hutao/releases/tag/v2.0.2-local)" alt="Release"/>
         </a>
       </td>
       <td align="center" style="padding:0 10px;">
-        <img src="[https://img.shields.io/github/downloads/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/total.svg?style=flat](https://github.com/114925L/hutao/releases/tag/v2.0.2-local)" alt="Downloads"/>
+        <img src="[[https://img.shields.io/github/downloads/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/total.svg?style=flat](https://github.com/114925L/hutao/releases/tag/v2.0.2-local)](https://github.com/114925L/hutao/releases/download/v2.0.2-local/Snap.Hutao.Remastered-Local.zip)" alt="Downloads"/>
       </td>
     </tr>
   </table>
@@ -66,9 +66,7 @@ You can download the latest version installer from GitHub Releases page to insta
 
 
 
-## 资源
-**以下地址已失效** 
-
+## 原版地址（目前已失效）
 **官网：**  
 https://snaphutaorp.org/
 
